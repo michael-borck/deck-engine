@@ -48,10 +48,28 @@ python3 authoring/build_deck.py examples/keynote/deck.md
 Requires `pandoc` and `PyYAML` for the Markdown build. The engine itself needs
 nothing.
 
-Keys: Right/Space next · Left back · `1..N` chapters · `N` presenter · `M`
-notes · `T` timer · `R` reset · `o` rotate this slide · `O` rotate the deck
-default · `B` blank · `F` fullscreen. `?print` lays out every slide for PDF
-export.
+Keys: Right/Space next · Left back · `1..N` chapters · `n` presenter on cues ·
+`N` presenter on the script · `V` switch cues/script · `M` notes · `L` light/dark
+· `T` timer · `R` reset · `o` rotate this slide · `O` rotate the deck default ·
+`B` blank · `F` fullscreen. `?print` lays out every slide for PDF export.
+
+## Options
+
+**Themes.** One line of front matter picks the look; the Markdown stays the same.
+
+| `theme:` | Look | Use it for |
+|---|---|---|
+| `default` | dark, quiet, formal | executive courses, client workshops |
+| `light` | the same design on cream | bright rooms, weak projectors, printing |
+| `notebook` | sketchbook paper, hand-lettered | conference talks, teaching |
+
+A `default` deck can switch to `light` live with `L` (and back). Set `altTheme`
+to pair any two themes, or give a path to your own `.css` file as the theme.
+`?theme=light` in the URL forces one, including with `?print`.
+
+**Two kinds of notes.** `::: notes` holds short cues; `::: script` holds the full
+text. `n` opens the presenter on cues, `Shift+N` on the script, `V` switches. A
+slide with only one kind shows it in both views. `--public` strips both.
 
 ## Check
 
@@ -90,6 +108,8 @@ engine.js                 the engine
 engine.css                shell, chrome, orientation, print
 theme/tokens.css          colours, type, spacing
 theme/components.css      cards, rows, tables, exercises, reveals
+theme/themes/light.css    the light "projector" theme
+theme/themes/notebook.css the notebook theme (fonts in notebook-fonts/)
 authoring/build_deck.py   Markdown -> deck HTML
 authoring/schema.md       the source syntax
 index.html                landing page for the demo site
@@ -99,6 +119,7 @@ examples/
   workshop/               exercise timer, tables, code
   client-course/          noindex, accents, decision card
   portrait/               portrait by default, no per-slide override
+  notebook/               the notebook theme, cues and a full script
 docs/permission/          the licence permission record
 ```
 
@@ -115,7 +136,9 @@ window.DECK_CONFIG = {
   chapterNoun: 'SESSION',
   navNumbers: true,
   stage: { orientation: 'landscape' },
-  presenter: { name: 'deck-presenter' }
+  presenter: { name: 'deck-presenter' },
+  theme: 'default',
+  altTheme: 'light'
 };
 ````
 

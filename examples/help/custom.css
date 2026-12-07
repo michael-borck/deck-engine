@@ -1,0 +1,3 @@
+/* the key reference is a long table: tighten its rows so it fits the stage */
+.slide[data-title="The whole keyboard"] .b{margin-top:20px}
+.slide[data-title="The whole keyboard"] .b td{padding:5px 12px 5px 0}

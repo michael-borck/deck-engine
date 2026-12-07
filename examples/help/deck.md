@@ -112,6 +112,12 @@ keys, so you can keep navigating while it is focused. Press M to show the same
 notes on this screen.
 :::
 
+::: script
+These are the cues' longer cousin: a full script. Lowercase n opens the presenter
+on the cues, Shift+N opens it on this script, and V switches between the two.
+Most slides in this deck only have cues, so both views show the same thing there.
+:::
+
 ---
 
 <!-- ch=1 | title=Start the clock | class=ex | min=5 | steps=3 -->
@@ -196,10 +202,10 @@ Extras
 ::: {.row .c3}
 ::: {.card .st reveal=1}
 ::: {.lab}
-B
+L
 :::
 
-Blank the screen. <kbd>B</kbd> or <kbd>.</kbd> again to return.
+Light theme for a bright room. <kbd>L</kbd> again for dark. <kbd>B</kbd> blanks the screen.
 :::
 
 ::: {.card .st reveal=2}
@@ -224,7 +230,8 @@ Add <code>?print</code> to the URL for one slide per page, every step revealed.
 :::
 
 ::: notes
-B is for a blank screen when you want the room to talk. F is fullscreen. ?print
+L swaps to the light projector theme when the room is bright. B is for a blank
+screen when you want the room to talk. F is fullscreen. ?print
 is the PDF path: one slide per page, with all reveals visible.
 :::
 
@@ -243,14 +250,14 @@ Reference
 | <kbd>←</kbd> <kbd>PageUp</kbd> <kbd>↑</kbd> | Back |
 | <kbd>Home</kbd> / <kbd>End</kbd> | First / last slide |
 | <kbd>1</kbd>–<kbd>9</kbd> | Jump to a chapter |
-| <kbd>N</kbd> | Presenter window |
+| <kbd>n</kbd> / <kbd>N</kbd> | Presenter window: cues / full script |
+| <kbd>V</kbd> | Switch cues and script |
 | <kbd>M</kbd> | Notes on this screen |
-| <kbd>T</kbd> | Start, pause, resume the timer |
-| <kbd>R</kbd> | Reset the timer |
+| <kbd>L</kbd> | Light / dark theme |
+| <kbd>T</kbd> / <kbd>R</kbd> | Start or pause the timer / reset it |
 | <kbd>B</kbd> or <kbd>.</kbd> | Blank the screen |
 | <kbd>F</kbd> | Fullscreen |
-| <kbd>o</kbd> | Rotate this slide |
-| <kbd>O</kbd> | Rotate the deck default |
+| <kbd>o</kbd> / <kbd>O</kbd> | Rotate this slide / the deck default |
 
 ::: notes
 The same keys work while the presenter window is focused. The chapter number is

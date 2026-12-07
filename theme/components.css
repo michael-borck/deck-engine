@@ -48,7 +48,7 @@ text.num{font-family:var(--serif);font-weight:600;fill:var(--acc)}
 .p{font-size:17.5px;color:var(--dim);margin-top:8px;line-height:1.45}
 .p b{color:var(--ink);font-weight:600}
 .letter{font-family:var(--serif);font-size:60px;line-height:1;color:var(--acc);font-weight:600}
-.q{font-family:var(--mono);font-size:15px;line-height:1.6;color:var(--ink);background:#0C0F15;border:1px solid var(--hair);
+.q{font-family:var(--mono);font-size:15px;line-height:1.6;color:var(--ink);background:var(--inset,#0C0F15);border:1px solid var(--hair);
   border-radius:9px;padding:14px 16px;margin-top:12px}
 .q .f{color:var(--acc)}
 .q.dim{color:var(--dim)}
@@ -62,7 +62,7 @@ text.num{font-family:var(--serif);font-weight:600;fill:var(--acc)}
 
 /* keyboard keys */
 kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1;padding:4px 7px;
-  border-radius:5px;border:1px solid var(--hair);border-bottom-width:2px;background:#0C0F15;
+  border-radius:5px;border:1px solid var(--hair);border-bottom-width:2px;background:var(--inset,#0C0F15);
   color:var(--ink);vertical-align:1px;white-space:nowrap}
 
 /* prose, tables and code produced by Markdown */
@@ -74,7 +74,7 @@ kbd{display:inline-block;font-family:var(--mono);font-size:.86em;line-height:1;p
 .b blockquote{margin:14px 0;padding:10px 0 10px 18px;border-left:3px solid var(--acc);
   font-family:var(--serif);font-size:26px;line-height:1.35;color:var(--ink)}
 .b code{font-family:var(--mono);font-size:.92em}
-.b pre{background:#0C0F15;border:1px solid var(--hair);border-radius:9px;padding:14px 16px;overflow:auto;
+.b pre{background:var(--inset,#0C0F15);border:1px solid var(--hair);border-radius:9px;padding:14px 16px;overflow:auto;
   font-family:var(--mono);font-size:14px;line-height:1.55;color:var(--ink);white-space:pre-wrap}
 table.w{width:100%;border-collapse:collapse;font-size:15.5px}
 table.w th{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-align:left;
@@ -101,7 +101,7 @@ table.w td:first-child{color:var(--ink);font-weight:600}
 .slide.ex::before{content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 11%,transparent),transparent 58%)}
 .exbar{display:flex;align-items:center;gap:14px;flex:none}
-.pill{background:var(--acc);color:#0A0C10;font-weight:760;font-size:12.5px;letter-spacing:.16em;padding:7px 14px;border-radius:999px;text-transform:uppercase}
+.pill{background:var(--acc);color:var(--on-acc,#0A0C10);font-weight:760;font-size:12.5px;letter-spacing:.16em;padding:7px 14px;border-radius:999px;text-transform:uppercase}
 .mins{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--acc)}
 .exgrid{display:grid;grid-template-columns:1.08fr .92fr;gap:28px;height:100%}
 .steps{display:flex;flex-direction:column;gap:15px;counter-reset:s}

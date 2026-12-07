@@ -27,7 +27,7 @@ def build(source: Path, out: Path, public: bool = False) -> str:
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
-        for example in ("help", "keynote", "workshop", "client-course", "portrait"):
+        for example in ("help", "keynote", "workshop", "client-course", "portrait", "notebook"):
             src = ROOT / "examples" / example / "deck.md"
             out = tmp_path / f"{example}.html"
             html = build(src, out)
@@ -42,6 +42,33 @@ def main() -> None:
         help_deck = (tmp_path / "help.html").read_text(encoding="utf-8")
         assert 'data-orientation="portrait"' not in help_deck, "help: should be pure landscape"
         assert "<kbd>" in help_deck, "help: no keyboard keys"
+
+        # themes: the default deck links light as its L alternate; notebook stands alone
+        assert 'data-theme="default"' in help_deck, "help: no default theme"
+        assert "theme/themes/light.css" in help_deck, "help: light alternate not linked"
+        assert '"altTheme": "light"' in help_deck, "help: no altTheme in config"
+        notebook = (tmp_path / "notebook.html").read_text(encoding="utf-8")
+        assert 'data-theme="notebook"' in notebook, "notebook: theme not set"
+        assert "theme/themes/notebook.css" in notebook, "notebook: stylesheet not linked"
+        assert "altTheme" not in notebook, "notebook: unexpected alternate theme"
+
+        # two kinds of notes; a notes block may contain other divs
+        assert notebook.count('<aside class="notes-script">') == 4, "notebook: script blocks"
+        assert notebook.count('<aside class="notes">') == 5, "notebook: cue blocks"
+        assert '<div class="script">' not in notebook, "notebook: script div left in"
+        pocket = notebook.index('class="pocket"')
+        assert notebook.rfind("<aside", 0, pocket) > notebook.rfind("</aside>", 0, pocket), \
+            "notebook: nested div fell outside its notes"
+        assert '<aside class="notes-script">' in help_deck, "help: script not mapped"
+
+        public_nb = build(ROOT / "examples" / "notebook" / "deck.md", tmp_path / "public-nb.html", public=True)
+        assert "<aside" not in public_nb, "public: script or cues left in"
+        assert "NEXT SLIDE" not in public_nb, "public: script text left in"
+
+        bad = tmp_path / "bad.md"
+        bad.write_text("---\ntheme: nope\n---\n# x\n", encoding="utf-8")
+        proc = subprocess.run([sys.executable, str(BUILD), str(bad)], text=True, capture_output=True)
+        assert proc.returncode and "unknown theme" in proc.stderr, "unknown theme should fail"
 
         public = build(ROOT / "examples" / "keynote" / "deck.md", tmp_path / "public.html", public=True)
         assert "<aside class=\"notes\">" not in public, "public: notes left in"

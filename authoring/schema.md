@@ -22,6 +22,7 @@ stage:
 chapters:
   - { label: JUDGE, time: "9:00", accent: "#E8B54D" }
   - { label: BRIEF, time: "11:00", accent: "#4FC9A8" }
+theme: default
 ---
 ````
 
@@ -36,7 +37,26 @@ chapters:
 | `stage.sizes` | optional per-orientation sizes: `{ landscape: {width,height}, portrait: {width,height} }` |
 | `presenter.name` | optional popup window name |
 | `noindex` | add a `noindex` robots tag (default `false`) |
-| `chapters` | required list of `{ label, time, accent }` |
+| `theme` | `default`, `light`, `notebook`, or a path to your own `.css` (default `default`) |
+| `altTheme` | the theme `L` switches to. `default` and `light` pair up automatically; set `altTheme: ""` to turn `L` off |
+| `chapters` | required list of `{ label, time, accent }`; add `accents: { light: "#8A5A00" }` to pick a chapter's colour on a named theme |
+
+## Themes
+
+| Theme | Look |
+|---|---|
+| `default` | dark, formal. Switches to `light` with `L` |
+| `light` | the same design on a cream page, for bright rooms and weak projectors |
+| `notebook` | sketchbook paper, hand-lettered headings, hand-drawn cards |
+
+The slide vocabulary is the same in every theme, so changing `theme:` is the only
+edit. On a light theme the engine darkens pale chapter accents until text passes
+4.5:1; `accents` overrides that for one chapter.
+
+A custom theme is one stylesheet scoped to `html[data-theme="name"]` that resets
+the tokens in `theme/tokens.css` (set `--scheme:light` if the page is light).
+Point at it with `theme: path/to/name.css`; the file name is the theme name.
+`theme/themes/light.css` is the shortest example.
 
 If `chapters` is missing, the engine makes one neutral chapter so the deck still
 runs. Legacy `window.DECK_CH` arrays are accepted as a migration shim.
@@ -103,8 +123,31 @@ Say this. Then click.
 :::
 ````
 
-`--public` removes every notes block. Never put private information in a slide
-you publish; notes are only safe in the source repo.
+For a talk you want word for word, add a second block:
+
+````markdown
+::: script
+Good morning. This is the full text, written to be read.
+
+[CLICK]{.cue} The second card appears here.
+
+[NEXT SLIDE → The method]{.cue-slide}
+:::
+````
+
+| Block | Opens with | For |
+|---|---|---|
+| `::: notes` | `n` | short cues to glance at |
+| `::: script` | `Shift+N` | the full script, for rehearsal or a timed talk |
+
+`V` switches between them in the presenter window and in the `M` drawer. A slide
+with only one kind shows it in both views, so you can script just the slides
+that need it. Inside either block, `.cue` and `.cue-slide` mark click and
+slide-change prompts and `.pocket` makes a boxed aside. The presenter window has
+`A−` / `A+` buttons for the text size.
+
+`--public` removes every notes and script block. Never put private information
+in a slide you publish; notes are only safe in the source repo.
 
 ## Incremental reveals
 
@@ -186,7 +229,7 @@ the CSS:
 
 Keep one-off CSS in `custom.css` next to the deck. Use theme tokens
 (`var(--acc)`, `var(--ink)`, `var(--card)`) so bespoke slides follow the chapter
-colour and dark theme.
+colour and whichever theme is active.
 
 ## Orientation
 
@@ -243,8 +286,8 @@ with sync_playwright() as p:
 
 ## Limits
 
-- The notes block is converted with a simple rule: one `aside.notes` per slide,
-  and do not nest `div` elements inside it.
+- One `notes` block and one `script` block per slide. Put them last on the
+  slide; everything after the first one is treated as notes.
 - The first paragraph after a title becomes `.sub`; start with a fenced div if
   you want it to stay body text.
 - Mixed-orientation print relies on named pages, supported in Chrome and Edge.

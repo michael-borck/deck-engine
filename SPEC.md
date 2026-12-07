@@ -216,8 +216,11 @@ Ignore when `metaKey`, `ctrlKey` or `altKey` is pressed.
 | Home | first slide |
 | End | last slide |
 | 1..N | jump to the first slide of chapter N |
-| N | open/focus presenter window |
+| n | open/focus presenter window on cues |
+| N (Shift+N) | open/focus presenter window on the script |
+| V | switch cues/script |
 | M | toggle notes drawer |
+| L | switch between `theme` and `altTheme` |
 | T | start/pause exercise timer |
 | R | reset timer |
 | B, . | toggle blank overlay |
@@ -271,7 +274,9 @@ Initial step for a spotlight slide is 1, not 0.
 
 - `M` toggles a fixed-position drawer.
 - Heading: `<slide number> · <title>` and a hint that `M` hides it.
-- Body: innerHTML of the current slide's `aside.notes`.
+- Body: innerHTML of the current slide's `aside.notes` (cues) or
+  `aside.notes-script` (script), whichever view is active; each falls back to
+  the other when a slide has only one.
 - If the current slide has no notes but other slides do, show
   "No notes for this slide."
 - If the deck has no notes at all, show a message explaining that this copy has
@@ -432,3 +437,18 @@ existing engine.
 - Should the presenter popup inherit theme colours or stay neutral?
 - Is the timer per slide (current behaviour) or per chapter?
 - What page size should `@media print` assume: A4 landscape or 16:9?
+
+## Addendum: themes and script notes
+
+Added after the first implementation, from the ACIS 2026 fork.
+
+- **Themes.** `DECK_CONFIG.theme` names the theme; the engine sets
+  `html[data-theme]` and nothing else. A theme is a stylesheet scoped to that
+  attribute. `altTheme`, if set, is what `L` switches to. `?theme=name` forces
+  one. Built in: `default`, `light`, `notebook`.
+- **Accents.** A theme that sets `--scheme:light` gets chapter accents darkened
+  to 4.5:1 unless the chapter gives `accents: { <theme>: colour }`.
+- **Notes.** `aside.notes` holds cues, `aside.notes-script` a full script. `n`,
+  `N` and `V` choose the view; the drawer and the presenter follow it.
+- **Presenter.** Stays neutral dark in every theme, so it reads the same beside
+  any deck. This settles the open question above.

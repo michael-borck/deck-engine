@@ -7,7 +7,8 @@
 The Markdown is parsed by pandoc, so the source stays standard Markdown with
 YAML front matter, fenced divs and raw HTML for designed slides. The output is
 the same HTML contract the engine consumes: one <section class="slide"> per
-slide, data-* attributes, and speaker notes in <aside class="notes">.
+slide, data-* attributes, speaker cues in <aside class="notes"> and an optional
+full script in <aside class="notes-script">.
 
 Requires: pandoc and PyYAML.
 """
@@ -42,6 +43,13 @@ META_ATTRS = {
 }
 
 PANDOC_FROM = "markdown+fenced_divs+pipe_tables+footnotes+task_lists"
+
+THEMES = ROOT / "theme" / "themes"
+# The theme L switches to when the deck does not name one.
+DEFAULT_ALT = {"default": "light", "light": "default"}
+# Fenced-div class -> the aside the engine reads.
+NOTE_BLOCKS = {"notes": "notes", "script": "notes-script", "notes-script": "notes-script"}
+ASIDE_RE = r'<aside class="notes(?:-script)?">'
 
 def fail(msg: str) -> None:
     sys.exit(f"build_deck: {msg}")
@@ -103,9 +111,35 @@ def first_heading_is_title(out: str) -> str:
         rest = rest[: p.start(2)] + p.group(2) + ' class="sub"' + rest[p.end(2):]
     return out[: m.start()] + head + rest
 
+def divs_to_asides(out: str) -> str:
+    """Turn <div class="notes"> and <div class="script"> into the engine's asides.
+
+    Matches the closing tag by depth, so a notes block may contain other divs.
+    """
+    opener = re.compile(r'<div class="(' + "|".join(NOTE_BLOCKS) + r')">')
+    tag = re.compile(r"<div\b|</div>")
+    pos = 0
+    while True:
+        m = opener.search(out, pos)
+        if not m:
+            return out
+        depth = 1
+        end = None
+        for t in tag.finditer(out, m.end()):
+            depth += 1 if t.group().startswith("<div") else -1
+            if depth == 0:
+                end = t
+                break
+        if end is None:
+            fail("a notes block is not closed")
+        aside = f'<aside class="{NOTE_BLOCKS[m.group(1)]}">'
+        out = out[: m.start()] + aside + out[m.end(): end.start()] + "</aside>" + out[end.end():]
+        pos = m.start() + len(aside)
+
 def wrap_body(out: str) -> str:
     """Wrap the content after the title/subtitle in .b, leaving notes outside."""
-    notes_at = out.find('<aside class="notes">')
+    first = re.search(ASIDE_RE, out)
+    notes_at = first.start() if first else -1
     main = out if notes_at < 0 else out[:notes_at]
     notes = "" if notes_at < 0 else out[notes_at:]
 
@@ -135,7 +169,7 @@ def md_to_html(md: str) -> str:
     out = proc.stdout
     out = re.sub(r'\s+(?:data-)?reveal="(\d+)"', r' data-s="\1"', out)
     out = re.sub(r'\s+(?:data-)?step="(\d+)"', r' data-s="\1"', out)
-    out = re.sub(r'<div class="notes">(.*?)</div>', r'<aside class="notes">\1</aside>', out, flags=re.S)
+    out = divs_to_asides(out)
     return wrap_body(first_heading_is_title(out.strip()))
 
 def esc(value: str) -> str:
@@ -159,6 +193,18 @@ def section_html(index: int, meta: dict, content: str) -> tuple[str, int]:
             attrs.append(f'{name}="{esc(value)}"')
     attr_text = (" " + " ".join(attrs)) if attrs else ""
     return f'<section class="{esc(classes)}"{attr_text}>\n{content}\n</section>', index
+
+def resolve_theme(name: str, base: str) -> tuple[str, str | None]:
+    """Return (data-theme value, stylesheet href or None) for a theme name or .css path."""
+    name = str(name).strip()
+    if name.endswith(".css"):
+        return Path(name).stem, name
+    if name == "default":
+        return name, None
+    if not (THEMES / f"{name}.css").exists():
+        known = ", ".join(["default"] + sorted(p.stem for p in THEMES.glob("*.css")))
+        fail(f"unknown theme '{name}' (built in: {known}; or give a path ending in .css)")
+    return name, f"{base}theme/themes/{name}.css"
 
 def build(source: Path, out: Path, public: bool) -> None:
     if not shutil.which("pandoc"):
@@ -204,7 +250,16 @@ def build(source: Path, out: Path, public: bool) -> None:
     base = os.path.relpath(ROOT, out.parent).replace(os.sep, "/")
     base = "" if base == "." else base + "/"
 
+    theme, theme_css = resolve_theme(front.pop("theme", "default"), base)
+    alt = front.pop("altTheme", DEFAULT_ALT.get(theme, ""))
+    alt_css = None
+    if alt:
+        alt, alt_css = resolve_theme(alt, base)
+
     css = [f"{base}engine.css", f"{base}theme/tokens.css", f"{base}theme/components.css"]
+    for href in (theme_css, alt_css):
+        if href and href not in css:
+            css.append(href)
     for name in extra_css:
         css.append(str(name))
     for name in ("fonts.css", "custom.css"):
@@ -218,9 +273,12 @@ def build(source: Path, out: Path, public: bool) -> None:
         for key, value in front.items()
         if key in ("chapters", "chapterNoun", "navNumbers", "stage", "presenter")
     }
+    config["theme"] = theme
+    if alt and alt != theme:
+        config["altTheme"] = alt
 
     document = f"""<!DOCTYPE html>
-<html lang="{esc(lang)}">
+<html lang="{esc(lang)}" data-theme="{esc(theme)}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">{robots}
@@ -244,7 +302,7 @@ def build(source: Path, out: Path, public: bool) -> None:
 """
 
     if public:
-        document = re.sub(r'\s*<aside class="notes">.*?</aside>', "", document, flags=re.S)
+        document = re.sub(r"\s*" + ASIDE_RE + r".*?</aside>", "", document, flags=re.S)
         document = re.sub(
             r'\s*<section[^>]*data-private="true"[^>]*>.*?</section>', "", document, flags=re.S
         )

@@ -46,3 +46,9 @@ the fallback stacks in `theme/tokens.css`.
 The additions and generalisation in this repository are MIT licensed, copyright
 2026 Michael Borck. See [LICENSE](LICENSE). The original engine remains Dylan
 Davis's work, used with permission as recorded above.
+
+## Notebook theme fonts
+
+The notebook theme bundles Caveat and Patrick Hand (latin and latin-ext subsets)
+in `theme/themes/notebook-fonts/`. Both are licensed under the SIL Open Font
+License 1.1.

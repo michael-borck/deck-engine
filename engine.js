@@ -5,9 +5,11 @@
    configurable landscape/portrait canvas.
 
    Keys: Right/Space/PageDown/Down next · Left/PageUp/Up back · Home/End
-         1..N jump to a chapter · N presenter · M notes · T timer
+         1..N jump to a chapter · n presenter (cues) · N presenter (script)
+         V switch cues/script · M notes · L alternate theme · T timer
          R reset timer · B or . blank · F fullscreen
    URL:  #12 opens slide 12 · ?print lays out every slide for PDF export
+         ?theme=light forces a theme (its stylesheet must be linked)
 
    Config (set window.DECK_CONFIG before loading this file):
      chapters:     [{ label, time, accent }]
@@ -16,6 +18,11 @@
      stage:        { orientation: 'landscape' | 'portrait',
                      width, height, sizes: { landscape: {width,height}, portrait: {...} } }
      presenter:    { name: 'deck-presenter' }
+     theme:        'default' | 'light' | 'notebook' | a custom name
+     altTheme:     the theme L switches to (optional)
+
+   A chapter may carry per-theme accents: { accent, accents: { light: '#8A5A00' } }.
+   Notes: aside.notes holds short cues, aside.notes-script a full script.
 */
 (function () {
   'use strict';
@@ -31,11 +38,56 @@
     return {
       label: c.label || '',
       time: c.time || '',
-      accent: c.accent || c.acc || ''
+      accent: c.accent || c.acc || '',
+      accents: c.accents || {}
     };
   });
   if (!chapters.length) {
-    chapters = [{ label: cfg.chapterNoun || 'DECK', time: '', accent: '' }];
+    chapters = [{ label: cfg.chapterNoun || 'DECK', time: '', accent: '', accents: {} }];
+  }
+
+  /* ---------- themes ----------
+     A theme is a stylesheet scoped to html[data-theme="name"]. The engine only
+     sets the attribute; the build links the stylesheets. */
+  var root = document.documentElement;
+  var query = new URLSearchParams(location.search);
+  var baseTheme = cfg.theme || root.dataset.theme || 'default';
+  var altTheme = cfg.altTheme || '';
+  var theme = query.get('theme') || baseTheme;
+  var scheme = 'dark';
+  function setTheme(name) {
+    theme = name || 'default';
+    root.dataset.theme = theme;
+    scheme = getComputedStyle(root).getPropertyValue('--scheme').trim() === 'light' ? 'light' : 'dark';
+  }
+  setTheme(theme);
+
+  /* On a light theme a pale accent is unreadable. Use the chapter's own accent
+     for that theme if it has one; otherwise darken until it clears 4.5:1 on white. */
+  function lum(rgb) {
+    var a = rgb.map(function (v) {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+  }
+  function readable(hex) {
+    var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex).trim());
+    if (!m) return hex;
+    var h = m[1];
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var rgb = [0, 2, 4].map(function (k) { return parseInt(h.substr(k, 2), 16); });
+    var guard = 0;
+    while (1.05 / (lum(rgb) + 0.05) < 4.5 && guard++ < 40) {
+      rgb = rgb.map(function (v) { return Math.round(v * 0.93); });
+    }
+    return '#' + rgb.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+  }
+  function accentOf(c) {
+    if (!c) return '';
+    if (c.accents && c.accents[theme]) return c.accents[theme];
+    if (!c.accent) return '';
+    return scheme === 'light' ? readable(c.accent) : c.accent;
   }
 
   var noun = cfg.chapterNoun || 'SESSION';
@@ -109,7 +161,7 @@
   }
 
   /* ---------- print mode ---------- */
-  if (new URLSearchParams(location.search).has('print')) {
+  if (query.has('print')) {
     document.body.classList.add('print');
     var pageStyle = document.createElement('style');
     pageStyle.textContent =
@@ -124,7 +176,8 @@
       sl.style.width = size.width + 'px';
       sl.style.height = size.height + 'px';
       sl.style.page = orientOf(sl) === 'portrait' ? 'port' : 'land';
-      if (c && c.accent) sl.style.setProperty('--acc', c.accent);
+      var pa = accentOf(c);
+      if (pa) sl.style.setProperty('--acc', pa);
       else sl.style.removeProperty('--acc');
       var ps = sl.dataset.printStep;
       apply(sl, ps !== undefined ? +ps : stepsOf(sl), ps === undefined);
@@ -165,11 +218,21 @@
     clearTimeout(toastT);
     toastT = setTimeout(function () { toast.classList.remove('on'); }, 6000);
   }
-  var anyNotes = !!$('aside.notes');
+  /* Two kinds of notes. Cues are short prompts; the script is the full text.
+     Each falls back to the other, so a deck with only one kind still works. */
+  var anyScript = !!$('aside.notes-script');
+  var anyNotes = anyScript || !!$('aside.notes');
+  var notesMode = 'cues';
+  function notesOf(sl) {
+    var cues = $('aside.notes', sl);
+    var script = $('aside.notes-script', sl);
+    return notesMode === 'script' ? (script || cues) : (cues || script);
+  }
   function updateDrawer() {
     if (!drawer.classList.contains('on')) return;
-    var n = $('aside.notes', slides[i]);
+    var n = notesOf(slides[i]);
     drawer.innerHTML = '<div class="dh">' + (i + 1) + ' · ' + esc(titleOf(slides[i])) +
+      (anyScript ? ' <span>' + (notesMode === 'script' ? 'SCRIPT' : 'CUES') + ' · V to switch</span>' : '') +
       ' <span>M to hide</span></div>' +
       (n ? n.innerHTML
         : anyNotes ? '<p>No notes for this slide.</p>'
@@ -204,8 +267,9 @@
     var sl = slides[i];
     var ci = chOf(sl);
     var c = chapters[ci] || chapters[0];
-    if (c && c.accent) document.documentElement.style.setProperty('--acc', c.accent);
-    else document.documentElement.style.removeProperty('--acc');
+    var acc = accentOf(c);
+    if (acc) root.style.setProperty('--acc', acc);
+    else root.style.removeProperty('--acc');
     setStage(sl);
     slides.forEach(function (x, n) {
       x.classList.toggle('cur', n === i);
@@ -253,6 +317,17 @@
     });
     render();
     say('Deck default: ' + defaultOrient + '. Press o to rotate one slide.');
+  }
+
+  /* ---------- alternate theme (L) ---------- */
+  function toggleTheme() {
+    if (!altTheme || altTheme === baseTheme) {
+      say('This deck has one theme. Set altTheme in the front matter to add a second.');
+      return;
+    }
+    setTheme(theme === baseTheme ? altTheme : baseTheme);
+    render();
+    say('Theme: ' + theme + '. Press L to switch back.');
   }
 
   /* ---------- exercise timer ---------- */
@@ -304,30 +379,61 @@
   /* ---------- presenter window ---------- */
   var pw = null;
   var t0 = Date.now();
+  var notesSize = 19;
   var PRESENTER = '<!doctype html><html><head><meta charset="utf-8"><title>Presenter</title><style>' +
     'body{margin:0;background:#0A0C10;color:#ECE7DB;font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}' +
-    'header{display:flex;gap:28px;align-items:baseline;padding:16px 24px;border-bottom:1px solid rgba(236,231,219,.15);font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.1em;color:rgba(236,231,219,.6)}' +
-    'header b{color:var(--acc,#E8B54D);font-size:22px}' +
+    'header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid rgba(236,231,219,.15);font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.1em;color:rgba(236,231,219,.6)}' +
+    'header b{color:color-mix(in srgb,var(--acc,#E8B54D) 62%,#fff);font-size:22px}' +
+    '.seg{display:inline-flex;border:1px solid rgba(236,231,219,.28);border-radius:7px;overflow:hidden}' +
+    '.seg button{border:none;border-radius:0;padding:4px 12px;font-size:12px;letter-spacing:.06em}' +
+    '.seg button.on{background:color-mix(in srgb,var(--acc,#E8B54D) 62%,#fff);color:#0A0C10;font-weight:700}' +
+    '.sz{display:inline-flex;gap:4px}' +
     '#ttl{font:600 26px/1.25 Georgia,serif;padding:18px 24px 4px}' +
     '#step{padding:0 24px;font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.12em;color:rgba(236,231,219,.5)}' +
     '#notes{flex:1;overflow:auto;padding:12px 24px 24px;font-size:19px}' +
-    '#notes ul{padding-left:22px}#notes li{margin:6px 0}#notes p{margin:8px 0}' +
+    '#notes ul,#notes ol{padding-left:22px}#notes li{margin:6px 0}#notes p{margin:8px 0}' +
     '#notes .none{color:rgba(236,231,219,.4)}' +
-    'footer{padding:12px 24px;border-top:1px solid rgba(236,231,219,.15);color:rgba(236,231,219,.6);font-size:15px}' +
+    '#notes .cue,#notes .cue-slide{display:inline-block;margin:8px 0 2px;padding:2px 9px;border-radius:5px;font-family:ui-monospace,monospace;font-size:12.5px;letter-spacing:.04em;font-weight:700}' +
+    '#notes .cue{background:rgba(232,181,77,.2);border:1px solid rgba(232,181,77,.55);color:#F3CA73}' +
+    '#notes .cue-slide{background:rgba(100,194,210,.18);border:1px solid rgba(100,194,210,.5);color:#8AD8E5}' +
+    '#notes .pocket,#notes .cite-map{margin:12px 0;padding:10px 14px;border-radius:4px;font-size:.92em}' +
+    '#notes .pocket{background:rgba(232,181,77,.10);border-left:3px solid #E8B54D}' +
+    '#notes .cite-map{background:rgba(100,194,210,.10);border-left:3px solid #64C2D2}' +
+    '#notes .cm-h{font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#64C2D2;margin-bottom:5px;font-weight:700}' +
+    'footer{padding:12px 24px;border-top:1px solid rgba(236,231,219,.15);color:rgba(236,231,219,.6);font-size:15px;display:flex;justify-content:space-between;gap:16px}' +
+    'footer .hint{font-family:ui-monospace,monospace;font-size:11.5px;color:rgba(236,231,219,.4)}' +
     '.grow{flex:1}#ex.over{color:#E5745A}button{background:none;border:1px solid rgba(236,231,219,.3);color:inherit;border-radius:6px;padding:2px 10px;cursor:pointer;font:inherit}' +
     '</style></head><body>' +
-    '<header><span><b id="pn"></b> / <span id="pt"></span></span><span id="pch"></span><span class="grow"></span>' +
-    '<span>ELAPSED <b id="el">0:00</b> <button id="rs">reset</button></span><span>EXERCISE <b id="ex">-</b></span><span>CLOCK <b id="ck"></b></span></header>' +
+    '<header><span><b id="pn"></b> / <span id="pt"></span></span><span id="pch"></span>' +
+    '<span class="seg" id="seg" role="group" aria-label="Notes view"><button id="m-cues" type="button">Cues (n)</button><button id="m-script" type="button">Script (N)</button></span>' +
+    '<span class="sz"><button id="sz-d" type="button" title="Smaller text">A−</button><button id="sz-u" type="button" title="Larger text">A+</button></span>' +
+    '<span class="grow"></span>' +
+    '<span>ELAPSED <b id="el">0:00</b> <button id="rs" type="button">reset</button></span><span>EXERCISE <b id="ex">-</b></span><span>CLOCK <b id="ck"></b></span></header>' +
     '<div id="ttl"></div><div id="step"></div><div id="notes"></div>' +
-    '<footer>NEXT &nbsp; <span id="nx"></span></footer></body></html>';
+    '<footer><span>NEXT &nbsp; <span id="nx"></span></span><span class="hint" id="hint"></span></footer></body></html>';
 
-  function openPresenter() {
+  function setNotesMode(mode, quiet) {
+    notesMode = mode === 'script' ? 'script' : 'cues';
+    updatePresenter(true);
+    updateDrawer();
+    if (!quiet && !(pw && !pw.closed) && !drawer.classList.contains('on')) {
+      say('Notes: ' + notesMode + '. Press N for the presenter window or M to show them here.');
+    }
+  }
+  function openPresenter(mode) {
     if (!anyNotes) {
       say('No speaker notes in this copy. Open the source deck instead.');
       return;
     }
+    if (mode) notesMode = mode;
+    if (pw && !pw.closed) {
+      updatePresenter(true);
+      updateDrawer();
+      pw.focus();
+      return;
+    }
     var name = (cfg.presenter && cfg.presenter.name) || 'deck-presenter';
-    pw = window.open('', name, 'width=1000,height=720');
+    pw = window.open('', name, 'width=1040,height=760');
     if (!pw) {
       say('The presenter window was blocked. Allow pop-ups for this page and press N again, or press M to show the notes here.');
       return;
@@ -336,11 +442,19 @@
     pw.document.write(PRESENTER);
     pw.document.close();
     pw.document.addEventListener('keydown', onKey);
-    pw.document.getElementById('rs').onclick = function () { t0 = Date.now(); };
+    var byId = function (id) { return pw.document.getElementById(id); };
+    byId('rs').onclick = function () { t0 = Date.now(); tickPresenter(); };
+    byId('m-cues').onclick = function () { setNotesMode('cues', true); };
+    byId('m-script').onclick = function () { setNotesMode('script', true); };
+    byId('sz-d').onclick = function () { notesSize = Math.max(14, notesSize - 2); updatePresenter(false); };
+    byId('sz-u').onclick = function () { notesSize = Math.min(30, notesSize + 2); updatePresenter(false); };
+    if (!anyScript) byId('seg').style.display = 'none';
+    byId('hint').textContent = anyScript ? 'n cues · Shift+N script · V switch' : '';
     t0 = Date.now();
-    updatePresenter();
+    updatePresenter(true);
+    updateDrawer();
   }
-  function updatePresenter() {
+  function updatePresenter(resetScroll) {
     if (!pw || pw.closed) return;
     var d = pw.document;
     var sl = slides[i];
@@ -355,8 +469,13 @@
     d.getElementById('ttl').textContent = titleOf(sl);
     var st = stepsOf(sl);
     d.getElementById('step').textContent = st ? 'STEP ' + s + ' OF ' + st : '';
-    var n = $('aside.notes', sl);
-    d.getElementById('notes').innerHTML = n ? n.innerHTML : '<p class="none">No notes for this slide.</p>';
+    d.getElementById('m-cues').classList.toggle('on', notesMode === 'cues');
+    d.getElementById('m-script').classList.toggle('on', notesMode === 'script');
+    var box = d.getElementById('notes');
+    var n = notesOf(sl);
+    box.style.fontSize = notesSize + 'px';
+    box.innerHTML = n ? n.innerHTML : '<p class="none">No notes for this slide.</p>';
+    if (resetScroll !== false) box.scrollTop = 0;
     d.getElementById('nx').textContent = nx ? titleOf(nx) : 'End of deck';
     tickPresenter();
   }
@@ -382,7 +501,10 @@
       var n = chStart[+k - 1];
       if (n >= 0) { e.preventDefault(); jump(n); }
     }
-    else if (k === 'n' || k === 'N') openPresenter();
+    else if (k === 'n') openPresenter('cues');
+    else if (k === 'N') openPresenter(anyScript ? 'script' : 'cues');
+    else if (k === 'v' || k === 'V') setNotesMode(notesMode === 'cues' ? 'script' : 'cues');
+    else if (k === 'l' || k === 'L') toggleTheme();
     else if (k === 'm' || k === 'M') toggleDrawer();
     else if (k === 'o') toggleSlideOrientation();
     else if (k === 'O') toggleDeckOrientation();

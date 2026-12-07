@@ -21,6 +21,13 @@
   --sans:'Funnel Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono:'Nanum Gothic Coding', ui-monospace, 'SF Mono', Menlo, monospace;
 
+  /* scheme tells the engine whether accents need darkening; the rest keep
+     the few hard-coded surfaces themeable. */
+  --scheme:dark;
+  --inset:#0C0F15;
+  --on-acc:#0A0C10;
+  --drawer-bg:rgba(10,12,16,.96);
+
   --radius:12px;
   --gap:18px;
 }
