@@ -282,7 +282,16 @@ python3 authoring/build_deck.py examples/keynote/deck.md -o dist/deck.html
 
 ## Print and PDF
 
-Open `deck.html?print` and print to PDF, or use headless Chrome:
+Open `deck.html?print` in Chrome and print to PDF with background graphics on.
+The PDF uses the deck's own theme unless the address says otherwise:
+
+| Address | PDF |
+|---|---|
+| `deck.html?print` | the theme and scheme from the front matter |
+| `deck.html?print&scheme=light` | the same theme on a light page |
+| `deck.html?print&theme=plain` | a black-on-white handout |
+
+Or use headless Chrome, with the same address:
 
 ````python
 from playwright.sync_api import sync_playwright

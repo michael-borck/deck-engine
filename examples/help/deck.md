@@ -192,6 +192,117 @@ are none. That is deliberate.
 
 ---
 
+<!-- ch=1 | title=Cues or a script -->
+::: {.k}
+Notes
+:::
+
+## Cues to glance at. A script to *read.*
+
+| In the Markdown | Key | For |
+|:--|:--|:--|
+| `::: notes` | <kbd>n</kbd> | Short prompts while you talk |
+| `::: script` | <kbd>Shift</kbd>+<kbd>N</kbd> | The full text, for rehearsal or a timed talk |
+| either | <kbd>V</kbd> | Switch between them |
+
+::: {.foot}
+**Try it.** Press <kbd>M</kbd>, then <kbd>V</kbd>. A slide with only one kind shows it in both views.
+:::
+
+::: notes
+- Two blocks per slide, both optional.
+- V switches; M and the presenter follow.
+- A public build strips both.
+:::
+
+::: script
+Every slide can carry two sets of notes. The cues are a few prompts you glance at
+while you talk. The script is the whole thing, word for word, for rehearsing a
+talk where every second is counted. Lowercase n opens the presenter on the cues,
+Shift and N opens it on the script, and V switches at any time. The drawer on
+this screen follows whichever one is active.
+:::
+
+---
+
+<!-- ch=2 | title=Four looks -->
+::: {.k}
+Themes
+:::
+
+## Four looks. *One deck.*
+
+::: {.row .c4}
+::: {.card .hi}
+::: {.lab .a}
+default
+:::
+
+Dark and formal. Courses and client work.
+:::
+
+::: {.card}
+::: {.lab}
+notebook
+:::
+
+Sketchbook paper, hand-lettered. Talks and teaching.
+:::
+
+::: {.card}
+::: {.lab}
+plain
+:::
+
+Black on white, Times and Arial. Nothing moves.
+:::
+
+::: {.card}
+::: {.lab}
+retro
+:::
+
+The overdone 1990s slide show.
+:::
+:::
+
+::: {.foot}
+**Try it.** <kbd>S</kbd> steps through the themes. <kbd>L</kbd> switches light and dark.
+Set where a deck opens with `theme:` and `scheme:` in the front matter.
+:::
+
+::: notes
+Press S four times to go round. Press L on each to show its other scheme. The
+Markdown never changes; a theme is one stylesheet. plain and retro ignore the
+chapter colours on purpose.
+:::
+
+---
+
+<!-- ch=2 | title=Make a PDF -->
+::: {.k}
+Print
+:::
+
+## A PDF in *any theme.*
+
+| Add to the address | You get |
+|:--|:--|
+| `?print` | One slide per page, every step shown, in the deck's own theme |
+| `?print&scheme=light` | The same, on a light page: kinder to a printer |
+| `?print&theme=plain` | A plain black-on-white handout |
+
+::: {.foot}
+Then Chrome's Print, Save as PDF, with **Background graphics** ticked.
+:::
+
+::: notes
+The PDF is the page printed from Chrome, so it uses whatever theme the address
+asks for. The chapter rail, counter and timer are left out. Use Chrome or Edge.
+:::
+
+---
+
 <!-- ch=2 | title=Three more keys | steps=3 -->
 ::: {.k}
 Extras
@@ -221,7 +332,7 @@ Fullscreen the deck. <kbd>F</kbd> again to leave.
 ?print
 :::
 
-Add <code>?print</code> to the URL for one slide per page, every step revealed.
+Add <code>?print</code> to the address to lay the deck out for a PDF.
 :::
 :::
 
