@@ -448,7 +448,7 @@ Added after the first implementation, from the ACIS 2026 fork.
   (`html[data-scheme]`, light or dark). The engine only sets the attributes;
   stylesheets do the rest. `S` cycles `DECK_CONFIG.themes`, `L` flips the
   scheme. A theme declares the scheme it opens in with `--default-scheme`.
-  `?theme=` and `?scheme=` force them. Built in: `default`, `notebook`.
+  `?theme=` and `?scheme=` force them. Built in: `default`, `notebook`, `plain`, `retro`.
 - **Accents.** Chapter accents are darkened on a light scheme and lightened on
   a dark one until they clear 4.5:1, unless the chapter gives
   `accents: { light | dark | <theme>-<scheme>: colour }`.

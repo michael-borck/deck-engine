@@ -37,7 +37,7 @@ theme: default
 | `stage.sizes` | optional per-orientation sizes: `{ landscape: {width,height}, portrait: {width,height} }` |
 | `presenter.name` | optional popup window name |
 | `noindex` | add a `noindex` robots tag (default `false`) |
-| `theme` | `default`, `notebook`, or a path to your own `.css` (default `default`) |
+| `theme` | `default`, `notebook`, `plain`, `retro`, or a path to your own `.css` (default `default`) |
 | `scheme` | `light` or `dark`. Leave it out to open in the theme's own (default: dark; notebook: light) |
 | `chapters` | required list of `{ label, time, accent }`; add `accents: { light: "#8A5A00" }` to pick a chapter's colour on a named theme |
 
@@ -49,6 +49,11 @@ The look is two choices: a **theme** and a **scheme** (light or dark).
 |---|---|---|
 | `default` | dark, formal | the same design on a cream page |
 | `notebook` | light: sketchbook paper, hand-lettered headings, hand-drawn cards | the same notebook on a blackboard |
+| `plain` | light: Times and Arial, black on white, square boxes, ruled tables, no animation | white on black |
+| `retro` | dark: blue gradient, yellow shadowed titles, a word-art title slide, Comic Sans, bullets that fly in | white page, maroon titles, teal side panel |
+
+`plain` and `retro` use one colour scheme throughout and ignore chapter accents.
+They use system fonts, so the exact look depends on the computer.
 
 While presenting, `S` steps to the next theme and `L` switches light/dark. Every
 built deck can do both; the front matter only sets where it opens. `H` lists all

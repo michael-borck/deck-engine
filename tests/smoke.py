@@ -46,8 +46,9 @@ def main() -> None:
         # themes: every deck links every built-in theme so S and L work live
         assert 'data-theme="default"' in help_deck, "help: no default theme"
         assert "theme/themes/light.css" in help_deck, "help: light scheme not linked"
-        assert "theme/themes/notebook.css" in help_deck, "help: notebook not linked"
-        assert '"themes": ["default", "notebook"]' in help_deck, "help: no theme list"
+        for name in ("notebook", "plain", "retro"):
+            assert f"theme/themes/{name}.css" in help_deck, f"help: {name} not linked"
+        assert '"themes": ["default", "notebook", "plain", "retro"]' in help_deck, "help: no theme list"
         notebook = (tmp_path / "notebook.html").read_text(encoding="utf-8")
         assert 'data-theme="notebook"' in notebook, "notebook: theme not set"
 

@@ -1,0 +1,107 @@
+/* theme: plain — "human slop". White page, black text, Times and Arial, boxes
+   with square corners, tables with every line drawn. Nothing fades, nothing
+   glows. System fonts only. L gives white on black. */
+
+html[data-theme="plain"]{
+  --default-scheme:light;
+  --bg:#FFFFFF;
+  --stage-bg:#808080;
+  --ink:#000000;
+  --dim:#000000;
+  --faint:#555555;
+  --hair:#808080;
+  --card:#FFFFFF;
+  --card2:#EEEEEE;
+  --green:#006400;
+  --amber:#8A5A00;
+  --red:#C00000;
+  --inset:#F0F0F0;
+  --on-acc:#FFFFFF;
+  --drawer-bg:#FFFFFF;
+  --vignette:none;
+  --hi:#FFFFCC;
+  --link:#0000EE;
+  --serif:'Times New Roman',Times,serif;
+  --sans:Arial,Helvetica,sans-serif;
+  --mono:'Courier New',Courier,monospace;
+  --radius:0px;
+}
+html[data-theme="plain"][data-scheme="dark"]{
+  --bg:#000000;
+  --stage-bg:#333333;
+  --ink:#FFFFFF;
+  --dim:#FFFFFF;
+  --faint:#BBBBBB;
+  --hair:#999999;
+  --card:#000000;
+  --card2:#222222;
+  --green:#66FF66;
+  --amber:#FFCC00;
+  --red:#FF6666;
+  --inset:#222222;
+  --on-acc:#000000;
+  --drawer-bg:#000000;
+  --hi:#333300;
+  --link:#99CCFF;
+}
+/* one colour for everything: chapter accents are ignored */
+html[data-theme="plain"] body{--acc:var(--ink)}
+html[data-theme="plain"] #halo{display:none}
+html[data-theme="plain"] .slide{transition:none}
+
+html[data-theme="plain"] #counter{font-family:var(--sans);font-size:13px;letter-spacing:0}
+html[data-theme="plain"] #counter b{font-weight:400}
+html[data-theme="plain"] .nv .bar{width:8px;height:8px;border-radius:0;border:1px solid var(--ink);background:transparent;box-shadow:none}
+html[data-theme="plain"] .nv.done .bar{background:var(--hair)}
+html[data-theme="plain"] .nv.cur .bar{background:var(--ink);box-shadow:none}
+html[data-theme="plain"] .nv .lb{font-family:var(--sans);font-size:12px;letter-spacing:0}
+html[data-theme="plain"] .nv.cur .lb{font-weight:700}
+html[data-theme="plain"] #timer{font-family:var(--mono)}
+
+html[data-theme="plain"] .k{font-family:var(--sans);font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--faint)}
+html[data-theme="plain"] .k::before{display:none}
+html[data-theme="plain"] .t{font-weight:700;font-size:46px;line-height:1.12;letter-spacing:0;margin-top:6px;
+  padding-bottom:10px;border-bottom:2px solid var(--ink);max-width:none}
+html[data-theme="plain"] .t em{font-style:italic;color:inherit}
+html[data-theme="plain"] .sub{font-size:21px}
+html[data-theme="plain"] .slide.title .t{font-size:64px;border-bottom:none;text-align:center;margin-top:120px}
+html[data-theme="plain"] .slide.title .sub{text-align:center;max-width:none;font-size:24px}
+html[data-theme="plain"] .slide.title .t2{color:var(--ink);text-align:center}
+
+html[data-theme="plain"] .card{border:1px solid var(--ink)}
+html[data-theme="plain"] .card.hi{background:var(--hi);border:2px solid var(--ink)}
+html[data-theme="plain"] .lab{font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink)}
+html[data-theme="plain"] .h,
+html[data-theme="plain"] .b h3{font-family:var(--serif);font-size:26px;font-weight:700}
+html[data-theme="plain"] .p,
+html[data-theme="plain"] .b p,
+html[data-theme="plain"] .b ul,
+html[data-theme="plain"] .b ol{font-size:20px;line-height:1.4}
+html[data-theme="plain"] .b ul{list-style:disc}
+html[data-theme="plain"] .foot{font-size:17px;font-style:italic}
+html[data-theme="plain"] .b a{color:var(--link);text-decoration:underline}
+html[data-theme="plain"] .b blockquote{font-style:italic;border-left:4px solid var(--hair)}
+html[data-theme="plain"] .chip{font-family:var(--sans);letter-spacing:0;text-transform:none;border-radius:0;border-color:var(--ink);color:var(--ink)}
+html[data-theme="plain"] .b pre{font-size:18px;color:var(--ink)}
+html[data-theme="plain"] .q,
+html[data-theme="plain"] .b pre,
+html[data-theme="plain"] kbd{border-radius:0;border:1px solid var(--ink)}
+
+html[data-theme="plain"] .b table,
+html[data-theme="plain"] table.w{border:1px solid var(--ink);font-size:17px}
+html[data-theme="plain"] .b th,
+html[data-theme="plain"] table.w th{font-family:var(--sans);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;
+  color:var(--ink);background:var(--card2);border:1px solid var(--ink);padding:6px 10px}
+html[data-theme="plain"] .b td,
+html[data-theme="plain"] table.w td{border:1px solid var(--ink);padding:6px 10px}
+
+html[data-theme="plain"] .slide.ex::before{display:none}
+html[data-theme="plain"] .pill{border-radius:0;font-family:var(--sans);letter-spacing:0}
+html[data-theme="plain"] .mins{font-family:var(--sans);font-size:15px;letter-spacing:0}
+html[data-theme="plain"] .steps li::before{content:counter(s) ".";font-family:var(--sans);font-size:20px;letter-spacing:0;top:0}
+html[data-theme="plain"] .out b{font-family:var(--sans);letter-spacing:0}
+html[data-theme="plain"] text.hd,
+html[data-theme="plain"] text.mn{font-family:var(--sans);letter-spacing:0}
+
+/* nothing animates: reveals just appear */
+html[data-theme="plain"] .slide .st{transition:none!important;transform:none!important}

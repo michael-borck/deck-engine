@@ -61,6 +61,8 @@ Keys: Right/Space next · Left back · `1..N` chapters · `n` presenter on cues 
 |---|---|---|
 | `theme: default` | formal, for executive courses (opens here) | the same design on cream, for bright rooms |
 | `theme: notebook` | the notebook on a blackboard | sketchbook paper, hand-lettered (opens here) |
+| `theme: plain` | white on black | "human slop": Times, Arial, black on white, ruled tables (opens here) |
+| `theme: retro` | late-90s blue gradient, yellow titles, word art, Comic Sans (opens here) | the white-and-maroon corporate template |
 
 `S` steps to the next theme and `L` switches light/dark, on any deck, while
 presenting. Set the starting point in the front matter with `theme:` and,
@@ -110,6 +112,8 @@ theme/tokens.css          colours, type, spacing
 theme/components.css      cards, rows, tables, exercises, reveals
 theme/themes/light.css    the light "projector" theme
 theme/themes/notebook.css the notebook theme (fonts in notebook-fonts/)
+theme/themes/plain.css    plain black on white, system fonts
+theme/themes/retro.css    the overdone 1990s slide show, system fonts
 authoring/build_deck.py   Markdown -> deck HTML
 authoring/schema.md       the source syntax
 index.html                landing page for the demo site
@@ -138,7 +142,7 @@ window.DECK_CONFIG = {
   stage: { orientation: 'landscape' },
   presenter: { name: 'deck-presenter' },
   theme: 'default',
-  themes: ['default', 'notebook']
+  themes: ['default', 'notebook', 'plain', 'retro']
 };
 ````
 

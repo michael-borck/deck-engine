@@ -45,9 +45,9 @@ META_ATTRS = {
 PANDOC_FROM = "markdown+fenced_divs+pipe_tables+footnotes+task_lists"
 
 # Looks you can name in `theme:`. Each has a light and a dark scheme.
-BUILT_IN = ("default", "notebook")
+BUILT_IN = ("default", "notebook", "plain", "retro")
 # Every built-in stylesheet is linked so S and L can switch live.
-THEME_CSS = ("light.css", "notebook.css")
+THEME_CSS = ("light.css", "notebook.css", "plain.css", "retro.css")
 # Fenced-div class -> the aside the engine reads.
 NOTE_BLOCKS = {"notes": "notes", "script": "notes-script", "notes-script": "notes-script"}
 ASIDE_RE = r'<aside class="notes(?:-script)?">'
