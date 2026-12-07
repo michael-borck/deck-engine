@@ -6,10 +6,10 @@
 
    Keys: Right/Space/PageDown/Down next · Left/PageUp/Up back · Home/End
          1..N jump to a chapter · n presenter (cues) · N presenter (script)
-         V switch cues/script · M notes · L alternate theme · T timer
-         R reset timer · B or . blank · F fullscreen
+         V switch cues/script · M notes · S next theme · L light/dark
+         T timer · R reset timer · B or . blank · F fullscreen · H key list
    URL:  #12 opens slide 12 · ?print lays out every slide for PDF export
-         ?theme=light forces a theme (its stylesheet must be linked)
+         ?theme=notebook&scheme=dark forces a theme and scheme
 
    Config (set window.DECK_CONFIG before loading this file):
      chapters:     [{ label, time, accent }]
@@ -18,10 +18,11 @@
      stage:        { orientation: 'landscape' | 'portrait',
                      width, height, sizes: { landscape: {width,height}, portrait: {...} } }
      presenter:    { name: 'deck-presenter' }
-     theme:        'default' | 'light' | 'notebook' | a custom name
-     altTheme:     the theme L switches to (optional)
+     theme:        'default' | 'notebook' | a custom name
+     scheme:       'light' | 'dark' (default: the theme's own)
+     themes:       the themes S cycles through (their stylesheets must be linked)
 
-   A chapter may carry per-theme accents: { accent, accents: { light: '#8A5A00' } }.
+   A chapter may carry per-scheme accents: { accent, accents: { light: '#8A5A00' } }.
    Notes: aside.notes holds short cues, aside.notes-script a full script.
 */
 (function () {
@@ -47,23 +48,29 @@
   }
 
   /* ---------- themes ----------
-     A theme is a stylesheet scoped to html[data-theme="name"]. The engine only
-     sets the attribute; the build links the stylesheets. */
+     Two independent choices: the theme (the look: default, notebook, ...) and
+     the scheme (light or dark). Both are attributes on <html>; the stylesheets
+     do the rest. S cycles themes, L switches light/dark. */
   var root = document.documentElement;
   var query = new URLSearchParams(location.search);
-  var baseTheme = cfg.theme || root.dataset.theme || 'default';
-  var altTheme = cfg.altTheme || '';
-  var theme = query.get('theme') || baseTheme;
+  var themes = (cfg.themes && cfg.themes.length ? cfg.themes : ['default']).slice();
+  var theme = 'default';
   var scheme = 'dark';
-  function setTheme(name) {
+  function setTheme(name, wanted) {
+    if (name === 'light') { name = 'default'; wanted = wanted || 'light'; }
     theme = name || 'default';
+    if (themes.indexOf(theme) < 0) themes.push(theme);
     root.dataset.theme = theme;
-    scheme = getComputedStyle(root).getPropertyValue('--scheme').trim() === 'light' ? 'light' : 'dark';
+    root.removeAttribute('data-scheme');
+    var own = getComputedStyle(root).getPropertyValue('--default-scheme').trim();
+    scheme = wanted === 'light' || wanted === 'dark' ? wanted : (own === 'light' ? 'light' : 'dark');
+    root.dataset.scheme = scheme;
   }
-  setTheme(theme);
+  setTheme(query.get('theme') || cfg.theme || root.dataset.theme, query.get('scheme') || cfg.scheme);
 
-  /* On a light theme a pale accent is unreadable. Use the chapter's own accent
-     for that theme if it has one; otherwise darken until it clears 4.5:1 on white. */
+  /* Chapter accents are authored for one background. On the other they are
+     darkened (light page) or lightened (dark page) until text clears 4.5:1,
+     unless the chapter names its own: accents: { light: '#8A5A00' }. */
   function lum(rgb) {
     var a = rgb.map(function (v) {
       v /= 255;
@@ -78,16 +85,23 @@
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
     var rgb = [0, 2, 4].map(function (k) { return parseInt(h.substr(k, 2), 16); });
     var guard = 0;
-    while (1.05 / (lum(rgb) + 0.05) < 4.5 && guard++ < 40) {
-      rgb = rgb.map(function (v) { return Math.round(v * 0.93); });
+    if (scheme === 'light') {
+      while (1.05 / (lum(rgb) + 0.05) < 4.5 && guard++ < 40) {
+        rgb = rgb.map(function (v) { return Math.round(v * 0.93); });
+      }
+    } else {
+      while (lum(rgb) < 0.23 && guard++ < 40) {
+        rgb = rgb.map(function (v) { return Math.round(v + (255 - v) * 0.1); });
+      }
     }
     return '#' + rgb.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
   }
   function accentOf(c) {
     if (!c) return '';
-    if (c.accents && c.accents[theme]) return c.accents[theme];
-    if (!c.accent) return '';
-    return scheme === 'light' ? readable(c.accent) : c.accent;
+    var own = c.accents || {};
+    var pick = own[theme + '-' + scheme] || own[scheme];
+    if (pick) return pick;
+    return c.accent ? readable(c.accent) : '';
   }
 
   var noun = cfg.chapterNoun || 'SESSION';
@@ -319,16 +333,35 @@
     say('Deck default: ' + defaultOrient + '. Press o to rotate one slide.');
   }
 
-  /* ---------- alternate theme (L) ---------- */
-  function toggleTheme() {
-    if (!altTheme || altTheme === baseTheme) {
-      say('This deck has one theme. Set altTheme in the front matter to add a second.');
-      return;
-    }
-    setTheme(theme === baseTheme ? altTheme : baseTheme);
-    render();
-    say('Theme: ' + theme + '. Press L to switch back.');
+  /* ---------- theme (S), light/dark (L), key help (H) ---------- */
+  function sayTheme() {
+    say('Theme: ' + theme + ', ' + scheme + '.  S next theme · L light/dark');
   }
+  function cycleTheme() {
+    if (themes.length < 2) { say('This deck has one theme.'); return; }
+    setTheme(themes[(themes.indexOf(theme) + 1) % themes.length]);
+    render();
+    sayTheme();
+  }
+  function toggleScheme() {
+    setTheme(theme, scheme === 'light' ? 'dark' : 'light');
+    render();
+    sayTheme();
+  }
+
+  var KEYS = [
+    ['→ Space', 'next'], ['←', 'back'], ['Home / End', 'first / last slide'],
+    ['1–9', 'jump to a chapter'], ['S', 'next theme (style)'], ['L', 'light / dark'],
+    ['n', 'presenter: cues'], ['Shift+N', 'presenter: full script'], ['V', 'switch cues / script'],
+    ['M', 'notes on this screen'], ['T', 'start / pause timer'], ['R', 'reset timer'],
+    ['B', 'blank the screen'], ['F', 'fullscreen'], ['o / O', 'rotate slide / deck'],
+    ['H or ?', 'this list']
+  ];
+  var help = document.createElement('div');
+  help.id = 'deck-help';
+  help.innerHTML = '<div class="hh">Keys <span>H or Esc to close</span></div><dl>' +
+    KEYS.map(function (k) { return '<dt>' + esc(k[0]) + '</dt><dd>' + esc(k[1]) + '</dd>'; }).join('') + '</dl>';
+  document.body.appendChild(help);
 
   /* ---------- exercise timer ---------- */
   var tEl = $('#timer');
@@ -504,7 +537,10 @@
     else if (k === 'n') openPresenter('cues');
     else if (k === 'N') openPresenter(anyScript ? 'script' : 'cues');
     else if (k === 'v' || k === 'V') setNotesMode(notesMode === 'cues' ? 'script' : 'cues');
-    else if (k === 'l' || k === 'L') toggleTheme();
+    else if (k === 'l' || k === 'L') toggleScheme();
+    else if (k === 's' || k === 'S') cycleTheme();
+    else if (k === 'h' || k === 'H' || k === '?') help.classList.toggle('on');
+    else if (k === 'Escape') help.classList.remove('on');
     else if (k === 'm' || k === 'M') toggleDrawer();
     else if (k === 'o') toggleSlideOrientation();
     else if (k === 'O') toggleDeckOrientation();

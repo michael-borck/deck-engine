@@ -37,29 +37,35 @@ theme: default
 | `stage.sizes` | optional per-orientation sizes: `{ landscape: {width,height}, portrait: {width,height} }` |
 | `presenter.name` | optional popup window name |
 | `noindex` | add a `noindex` robots tag (default `false`) |
-| `theme` | `default`, `light`, `notebook`, or a path to your own `.css` (default `default`) |
-| `altTheme` | the theme `L` switches to. `default` and `light` pair up automatically; set `altTheme: ""` to turn `L` off |
+| `theme` | `default`, `notebook`, or a path to your own `.css` (default `default`) |
+| `scheme` | `light` or `dark`. Leave it out to open in the theme's own (default: dark; notebook: light) |
 | `chapters` | required list of `{ label, time, accent }`; add `accents: { light: "#8A5A00" }` to pick a chapter's colour on a named theme |
 
 ## Themes
 
-| Theme | Look |
-|---|---|
-| `default` | dark, formal. Switches to `light` with `L` |
-| `light` | the same design on a cream page, for bright rooms and weak projectors |
-| `notebook` | sketchbook paper, hand-lettered headings, hand-drawn cards |
+The look is two choices: a **theme** and a **scheme** (light or dark).
 
-The slide vocabulary is the same in every theme, so changing `theme:` is the only
-edit. On a light theme the engine darkens pale chapter accents until text passes
-4.5:1; `accents` overrides that for one chapter.
+| Theme | Opens | Other scheme |
+|---|---|---|
+| `default` | dark, formal | the same design on a cream page |
+| `notebook` | light: sketchbook paper, hand-lettered headings, hand-drawn cards | the same notebook on a blackboard |
+
+While presenting, `S` steps to the next theme and `L` switches light/dark. Every
+built deck can do both; the front matter only sets where it opens. `H` lists all
+the keys on screen.
+
+The slide vocabulary is the same in every theme. Notebook type is larger, so
+check a tightly packed deck in both before switching in front of a room.
+
+Chapter accents are adjusted to stay readable: darkened on a light page,
+lightened on a dark one. To choose the colour yourself, give the chapter
+`accents: { light: "#8A5A00" }` (or `dark`, or `notebook-light`).
 
 A custom theme is one stylesheet scoped to `html[data-theme="name"]` that resets
-the tokens in `theme/tokens.css` (set `--scheme:light` if the page is light).
-Point at it with `theme: path/to/name.css`; the file name is the theme name.
-`theme/themes/light.css` is the shortest example.
-
-If `chapters` is missing, the engine makes one neutral chapter so the deck still
-runs. Legacy `window.DECK_CH` arrays are accepted as a migration shim.
+the tokens in `theme/tokens.css`, with `--default-scheme:light` if it opens
+light and an `html[data-theme="name"][data-scheme="..."]` block for its other
+scheme. Point at it with `theme: path/to/name.css`; the file name is the theme
+name. `theme/themes/notebook.css` is the worked example.
 
 ## Slides
 

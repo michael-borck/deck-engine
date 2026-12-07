@@ -44,9 +44,10 @@ META_ATTRS = {
 
 PANDOC_FROM = "markdown+fenced_divs+pipe_tables+footnotes+task_lists"
 
-THEMES = ROOT / "theme" / "themes"
-# The theme L switches to when the deck does not name one.
-DEFAULT_ALT = {"default": "light", "light": "default"}
+# Looks you can name in `theme:`. Each has a light and a dark scheme.
+BUILT_IN = ("default", "notebook")
+# Every built-in stylesheet is linked so S and L can switch live.
+THEME_CSS = ("light.css", "notebook.css")
 # Fenced-div class -> the aside the engine reads.
 NOTE_BLOCKS = {"notes": "notes", "script": "notes-script", "notes-script": "notes-script"}
 ASIDE_RE = r'<aside class="notes(?:-script)?">'
@@ -194,17 +195,13 @@ def section_html(index: int, meta: dict, content: str) -> tuple[str, int]:
     attr_text = (" " + " ".join(attrs)) if attrs else ""
     return f'<section class="{esc(classes)}"{attr_text}>\n{content}\n</section>', index
 
-def resolve_theme(name: str, base: str) -> tuple[str, str | None]:
-    """Return (data-theme value, stylesheet href or None) for a theme name or .css path."""
-    name = str(name).strip()
+def resolve_theme(name: str) -> tuple[str, str | None]:
+    """Return (data-theme value, extra stylesheet or None) for a theme name or .css path."""
     if name.endswith(".css"):
         return Path(name).stem, name
-    if name == "default":
-        return name, None
-    if not (THEMES / f"{name}.css").exists():
-        known = ", ".join(["default"] + sorted(p.stem for p in THEMES.glob("*.css")))
-        fail(f"unknown theme '{name}' (built in: {known}; or give a path ending in .css)")
-    return name, f"{base}theme/themes/{name}.css"
+    if name not in BUILT_IN:
+        fail(f"unknown theme '{name}' (built in: {', '.join(BUILT_IN)}; or give a path ending in .css)")
+    return name, None
 
 def build(source: Path, out: Path, public: bool) -> None:
     if not shutil.which("pandoc"):
@@ -250,16 +247,20 @@ def build(source: Path, out: Path, public: bool) -> None:
     base = os.path.relpath(ROOT, out.parent).replace(os.sep, "/")
     base = "" if base == "." else base + "/"
 
-    theme, theme_css = resolve_theme(front.pop("theme", "default"), base)
-    alt = front.pop("altTheme", DEFAULT_ALT.get(theme, ""))
-    alt_css = None
-    if alt:
-        alt, alt_css = resolve_theme(alt, base)
+    theme_name = str(front.pop("theme", "default")).strip()
+    scheme = str(front.pop("scheme", "") or "").strip().lower()
+    front.pop("altTheme", None)  # superseded: every theme is linked now
+    if theme_name == "light":  # the old name for the default theme's light scheme
+        theme_name, scheme = "default", scheme or "light"
+    if scheme not in ("", "light", "dark"):
+        fail(f"scheme must be light or dark, not '{scheme}'")
+    theme, theme_css = resolve_theme(theme_name)
+    themes = list(BUILT_IN) + ([theme] if theme not in BUILT_IN else [])
 
     css = [f"{base}engine.css", f"{base}theme/tokens.css", f"{base}theme/components.css"]
-    for href in (theme_css, alt_css):
-        if href and href not in css:
-            css.append(href)
+    css += [f"{base}theme/themes/{name}" for name in THEME_CSS]
+    if theme_css:
+        css.append(theme_css)
     for name in extra_css:
         css.append(str(name))
     for name in ("fonts.css", "custom.css"):
@@ -267,6 +268,7 @@ def build(source: Path, out: Path, public: bool) -> None:
             css.append(name)
     css_links = "\n".join(f'<link rel="stylesheet" href="{esc(href)}">' for href in css)
 
+    scheme_attr = f' data-scheme="{scheme}"' if scheme else ""
     robots = '\n<meta name="robots" content="noindex, nofollow">' if noindex else ""
     config = {
         key: value
@@ -274,11 +276,12 @@ def build(source: Path, out: Path, public: bool) -> None:
         if key in ("chapters", "chapterNoun", "navNumbers", "stage", "presenter")
     }
     config["theme"] = theme
-    if alt and alt != theme:
-        config["altTheme"] = alt
+    config["themes"] = themes
+    if scheme:
+        config["scheme"] = scheme
 
     document = f"""<!DOCTYPE html>
-<html lang="{esc(lang)}" data-theme="{esc(theme)}">
+<html lang="{esc(lang)}" data-theme="{esc(theme)}"{scheme_attr}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">{robots}

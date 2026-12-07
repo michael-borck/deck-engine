@@ -43,14 +43,21 @@ def main() -> None:
         assert 'data-orientation="portrait"' not in help_deck, "help: should be pure landscape"
         assert "<kbd>" in help_deck, "help: no keyboard keys"
 
-        # themes: the default deck links light as its L alternate; notebook stands alone
+        # themes: every deck links every built-in theme so S and L work live
         assert 'data-theme="default"' in help_deck, "help: no default theme"
-        assert "theme/themes/light.css" in help_deck, "help: light alternate not linked"
-        assert '"altTheme": "light"' in help_deck, "help: no altTheme in config"
+        assert "theme/themes/light.css" in help_deck, "help: light scheme not linked"
+        assert "theme/themes/notebook.css" in help_deck, "help: notebook not linked"
+        assert '"themes": ["default", "notebook"]' in help_deck, "help: no theme list"
         notebook = (tmp_path / "notebook.html").read_text(encoding="utf-8")
         assert 'data-theme="notebook"' in notebook, "notebook: theme not set"
-        assert "theme/themes/notebook.css" in notebook, "notebook: stylesheet not linked"
-        assert "altTheme" not in notebook, "notebook: unexpected alternate theme"
+
+        lit = tmp_path / "lit.md"
+        lit.write_text("---\ntheme: notebook\nscheme: dark\n---\n# x\n", encoding="utf-8")
+        lit_html = build(lit, tmp_path / "lit.html")
+        assert 'data-theme="notebook" data-scheme="dark"' in lit_html, "scheme not set"
+        lit.write_text("---\ntheme: light\n---\n# x\n", encoding="utf-8")
+        lit_html = build(lit, tmp_path / "lit.html")
+        assert 'data-theme="default" data-scheme="light"' in lit_html, "theme: light not mapped"
 
         # two kinds of notes; a notes block may contain other divs
         assert notebook.count('<aside class="notes-script">') == 4, "notebook: script blocks"

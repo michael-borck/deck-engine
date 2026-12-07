@@ -19,7 +19,7 @@
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
 html[data-theme="notebook"]{
-  --scheme:light;
+  --default-scheme:light;
   --bg:#FAF5E8;
   --stage-bg:#D6CEB8;
   --ink:#23211E;
@@ -38,6 +38,15 @@ html[data-theme="notebook"]{
   --on-acc:#FFFDF7;
   --drawer-bg:rgba(250,245,232,.97);
   --vignette:none;
+  --line:rgba(35,33,30,.72);
+  --shade:rgba(35,33,30,.10);
+  --dot:rgba(35,33,30,.11);
+  --edge:rgba(165,145,108,.16);
+  --hi-bg:rgba(252,241,200,.65);
+  --teal-bg:rgba(224,242,241,.55);
+  --margin-a:rgba(184,59,40,.22);
+  --margin-b:rgba(184,59,40,.12);
+  --blank:#1A1815;
 
   --hand:'Caveat','Bradley Hand',cursive;
   --serif:var(--hand);
@@ -50,18 +59,18 @@ html[data-theme="notebook"] #stage,
 html[data-theme="notebook"] body.print .slide{
   background-color:var(--bg);
   background-image:
-    radial-gradient(rgba(35,33,30,.11) 1px, transparent 1px),
-    radial-gradient(ellipse 110% 100% at 50% 50%, transparent 72%, rgba(165,145,108,.16));
+    radial-gradient(var(--dot) 1px, transparent 1px),
+    radial-gradient(ellipse 110% 100% at 50% 50%, transparent 72%, var(--edge));
   background-size:24px 24px, 100% 100%;
 }
 html[data-theme="notebook"] #stage{box-shadow:0 18px 50px rgba(35,33,30,.22)}
 html[data-theme="notebook"] body.print #stage{background:none;box-shadow:none}
 html[data-theme="notebook"] #stage[data-orientation="landscape"]::before{
   content:"";position:absolute;top:0;bottom:0;left:182px;width:2px;z-index:1;pointer-events:none;
-  background:repeating-linear-gradient(to bottom, rgba(184,59,40,.22) 0 10px, rgba(184,59,40,.12) 10px 14px)}
+  background:repeating-linear-gradient(to bottom, var(--margin-a) 0 10px, var(--margin-b) 10px 14px)}
 html[data-theme="notebook"] body.print #stage::before{display:none}
 html[data-theme="notebook"] #halo{display:none}
-html[data-theme="notebook"] #blank{background:#1A1815}
+html[data-theme="notebook"] #blank{background:var(--blank)}
 
 /* chrome in the hand font */
 html[data-theme="notebook"] #counter{font-family:var(--hand);font-size:24px;font-weight:700;letter-spacing:0;top:24px}
@@ -72,8 +81,8 @@ html[data-theme="notebook"] .nv .bar{width:6px;height:18px;border-radius:4px 2px
 html[data-theme="notebook"] #stage[data-orientation="portrait"] .nv .bar{width:18px;height:6px}
 html[data-theme="notebook"] .nv .lb{font-family:var(--hand);font-size:19px;font-weight:700;letter-spacing:.02em;text-transform:none}
 html[data-theme="notebook"] .nv .tm{font-family:var(--sans);font-size:12px;letter-spacing:0}
-html[data-theme="notebook"] .nv.done .bar{background:rgba(35,33,30,.35);border-color:rgba(35,33,30,.5)}
-html[data-theme="notebook"] .nv.done .lb{text-decoration:line-through;text-decoration-color:rgba(35,33,30,.35)}
+html[data-theme="notebook"] .nv.done .bar{background:var(--hair);border-color:var(--faint)}
+html[data-theme="notebook"] .nv.done .lb{text-decoration:line-through;text-decoration-color:var(--hair)}
 html[data-theme="notebook"] .nv.cur .bar{background:var(--acc);border-color:var(--acc);transform:rotate(-4deg) scale(1.1);box-shadow:none}
 
 /* eyebrow, title, subtitle */
@@ -91,12 +100,12 @@ html[data-theme="notebook"] .slide[data-orientation="portrait"] .t{font-size:46p
 html[data-theme="notebook"] .slide[data-orientation="portrait"].title .t{font-size:66px}
 
 /* hand-drawn boxes */
-html[data-theme="notebook"] .card{border:2.2px solid rgba(35,33,30,.72);
-  border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;box-shadow:3px 3px 0 rgba(35,33,30,.10)}
+html[data-theme="notebook"] .card{border:2.2px solid var(--line);
+  border-radius:18px 6px 20px 8px / 8px 20px 6px 18px;box-shadow:3px 3px 0 var(--shade)}
 html[data-theme="notebook"] .card:nth-child(2n){border-radius:7px 19px 8px 18px / 18px 7px 19px 7px}
-html[data-theme="notebook"] .card.hi{background:rgba(252,241,200,.65);border-color:var(--acc);border-width:2.5px;
+html[data-theme="notebook"] .card.hi{background:var(--hi-bg);border-color:var(--acc);border-width:2.5px;
   box-shadow:4px 4px 0 color-mix(in srgb, var(--acc) 18%, transparent)}
-html[data-theme="notebook"] .card.teal{background:rgba(224,242,241,.55);border-color:var(--teal);border-width:2.5px}
+html[data-theme="notebook"] .card.teal{background:var(--teal-bg);border-color:var(--teal);border-width:2.5px}
 html[data-theme="notebook"] .lab{font-family:var(--hand);font-size:21px;font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--faint)}
 html[data-theme="notebook"] .lab.a{color:var(--acc)}
 html[data-theme="notebook"] .lab.t{color:var(--teal)}
@@ -149,3 +158,34 @@ html[data-theme="notebook"] text.l1{font-family:var(--hand);font-size:26px;font-
 
 /* reveals fade in place: no movement on a hand-drawn page */
 html[data-theme="notebook"] .slide:not([data-mode="spot"]) .st{transform:none;transition:opacity .4s ease}
+
+/* dark scheme: the same notebook on a blackboard. Press L. */
+html[data-theme="notebook"][data-scheme="dark"]{
+  --bg:#1E1C19;
+  --stage-bg:#0F0E0C;
+  --ink:#F3ECDB;
+  --dim:rgba(243,236,219,.80);
+  --faint:rgba(243,236,219,.56);
+  --hair:rgba(243,236,219,.30);
+  --card:rgba(255,250,235,.05);
+  --card2:#2A2723;
+  --acc:#F08A70;
+  --teal:#6CC5D4;
+  --green:#6FCF97;
+  --amber:#E8B54D;
+  --red:#F08A70;
+  --hilite:rgba(242,206,92,.24);
+  --inset:rgba(255,250,235,.07);
+  --on-acc:#1E1C19;
+  --drawer-bg:rgba(30,28,25,.97);
+  --line:rgba(243,236,219,.70);
+  --shade:rgba(0,0,0,.35);
+  --dot:rgba(243,236,219,.09);
+  --edge:rgba(0,0,0,.38);
+  --hi-bg:rgba(242,206,92,.10);
+  --teal-bg:rgba(108,197,212,.10);
+  --margin-a:rgba(240,138,112,.30);
+  --margin-b:rgba(240,138,112,.16);
+  --blank:#000;
+}
+html[data-theme="notebook"][data-scheme="dark"] #stage{box-shadow:0 18px 50px rgba(0,0,0,.5)}

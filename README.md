@@ -49,23 +49,23 @@ Requires `pandoc` and `PyYAML` for the Markdown build. The engine itself needs
 nothing.
 
 Keys: Right/Space next · Left back · `1..N` chapters · `n` presenter on cues ·
-`N` presenter on the script · `V` switch cues/script · `M` notes · `L` light/dark
-· `T` timer · `R` reset · `o` rotate this slide · `O` rotate the deck default ·
+`N` presenter on the script · `V` switch cues/script · `M` notes · `S` next theme
+· `L` light/dark · `H` list the keys · `T` timer · `R` reset · `o` rotate this slide · `O` rotate the deck default ·
 `B` blank · `F` fullscreen. `?print` lays out every slide for PDF export.
 
 ## Options
 
-**Themes.** One line of front matter picks the look; the Markdown stays the same.
+**Themes.** Two independent choices, both switchable live:
 
-| `theme:` | Look | Use it for |
+| | Dark | Light |
 |---|---|---|
-| `default` | dark, quiet, formal | executive courses, client workshops |
-| `light` | the same design on cream | bright rooms, weak projectors, printing |
-| `notebook` | sketchbook paper, hand-lettered | conference talks, teaching |
+| `theme: default` | formal, for executive courses (opens here) | the same design on cream, for bright rooms |
+| `theme: notebook` | the notebook on a blackboard | sketchbook paper, hand-lettered (opens here) |
 
-A `default` deck can switch to `light` live with `L` (and back). Set `altTheme`
-to pair any two themes, or give a path to your own `.css` file as the theme.
-`?theme=light` in the URL forces one, including with `?print`.
+`S` steps to the next theme and `L` switches light/dark, on any deck, while
+presenting. Set the starting point in the front matter with `theme:` and,
+optionally, `scheme: light` or `scheme: dark`. `?theme=notebook&scheme=dark` in
+the URL does the same, including with `?print`. `H` shows every key on screen.
 
 **Two kinds of notes.** `::: notes` holds short cues; `::: script` holds the full
 text. `n` opens the presenter on cues, `Shift+N` on the script, `V` switches. A
@@ -138,7 +138,7 @@ window.DECK_CONFIG = {
   stage: { orientation: 'landscape' },
   presenter: { name: 'deck-presenter' },
   theme: 'default',
-  altTheme: 'light'
+  themes: ['default', 'notebook']
 };
 ````
 

@@ -1,10 +1,9 @@
-/* theme: light — the "projector" theme for bright rooms and weak projectors.
-   The default dark deck switches to it with L. Chapter accents are darkened by
+/* default theme, light scheme — for bright rooms and weak projectors.
+   Press L, or set `scheme: light` in the front matter. Chapter accents are darkened by
    the engine so text stays above 4.5:1; give a chapter `accents: { light: ... }`
    to choose the colour yourself. */
 
-html[data-theme="light"]{
-  --scheme:light;
+html[data-theme="default"][data-scheme="light"]{
   --bg:#F7F3EA;
   --stage-bg:#E2DCD0;
   --ink:#16181D;
@@ -22,5 +21,5 @@ html[data-theme="light"]{
   --drawer-bg:rgba(247,243,234,.97);
   --vignette:none;
 }
-html[data-theme="light"] #halo{opacity:.35}
-html[data-theme="light"] #blank{background:#16181D}
+html[data-theme="default"][data-scheme="light"] #halo{opacity:.35}
+html[data-theme="default"][data-scheme="light"] #blank{background:#16181D}

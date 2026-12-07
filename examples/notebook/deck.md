@@ -147,7 +147,7 @@ script. T starts the two-minute timer in the corner.
 <!-- ch=2 | title=Close | class=title -->
 # Pick the paper *for the room.*
 
-`theme: default` · `theme: light` · `theme: notebook`
+<kbd>S</kbd> changes the theme · <kbd>L</kbd> switches light and dark
 
 ::: notes
 Close. This slide has cues only, so the script view shows these too.

@@ -74,6 +74,16 @@ aside.notes,aside.notes-script{display:none}
   padding:12px 18px;font:15px/1.45 var(--sans,system-ui,sans-serif);color:var(--ink,#ECE7DB);
   opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #deck-toast.on{opacity:1;transform:translate(-50%,0)}
+#deck-help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:32;display:none;
+  background:var(--card2,#141821);border:1px solid var(--hair,rgba(236,231,219,.15));border-radius:12px;
+  padding:20px 26px;font:15px/1.4 system-ui,sans-serif;color:var(--ink,#ECE7DB);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#deck-help.on{display:block}
+#deck-help .hh{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--acc,#E8B54D);margin-bottom:10px}
+#deck-help .hh span{color:var(--faint,rgba(236,231,219,.32));margin-left:12px}
+#deck-help dl{display:grid;grid-template-columns:auto auto auto auto;gap:6px 18px;margin:0}
+#deck-help dt{font-family:ui-monospace,monospace;font-weight:700;white-space:nowrap}
+#deck-help dd{margin:0 14px 0 0;color:var(--dim,rgba(236,231,219,.64));white-space:nowrap}
 
 /* print / PDF: one slide per page, every step revealed.
    Named pages let a mixed landscape/portrait deck paginate at the right size in Chrome/Edge. */
@@ -86,7 +96,7 @@ body.print .slide{position:relative;opacity:1;overflow:hidden;background:var(--b
 body.print .slide[data-orientation="portrait"]{page:port}
 body.print .slide[data-orientation="landscape"]{page:land}
 body.print .slide *{transition:none!important}
-body.print #notes-drawer,body.print #deck-toast{display:none}
+body.print #notes-drawer,body.print #deck-toast,body.print #deck-help{display:none}
 
 @media (prefers-reduced-motion: reduce) {
   .slide, #halo, .nv .bar, .nv .lb, #blank { transition:none !important; }

@@ -220,7 +220,9 @@ Ignore when `metaKey`, `ctrlKey` or `altKey` is pressed.
 | N (Shift+N) | open/focus presenter window on the script |
 | V | switch cues/script |
 | M | toggle notes drawer |
-| L | switch between `theme` and `altTheme` |
+| S | next theme |
+| L | switch light/dark |
+| H, ? | show/hide the key list (Esc hides) |
 | T | start/pause exercise timer |
 | R | reset timer |
 | B, . | toggle blank overlay |
@@ -442,12 +444,14 @@ existing engine.
 
 Added after the first implementation, from the ACIS 2026 fork.
 
-- **Themes.** `DECK_CONFIG.theme` names the theme; the engine sets
-  `html[data-theme]` and nothing else. A theme is a stylesheet scoped to that
-  attribute. `altTheme`, if set, is what `L` switches to. `?theme=name` forces
-  one. Built in: `default`, `light`, `notebook`.
-- **Accents.** A theme that sets `--scheme:light` gets chapter accents darkened
-  to 4.5:1 unless the chapter gives `accents: { <theme>: colour }`.
+- **Themes.** The look is a theme (`html[data-theme]`) and a scheme
+  (`html[data-scheme]`, light or dark). The engine only sets the attributes;
+  stylesheets do the rest. `S` cycles `DECK_CONFIG.themes`, `L` flips the
+  scheme. A theme declares the scheme it opens in with `--default-scheme`.
+  `?theme=` and `?scheme=` force them. Built in: `default`, `notebook`.
+- **Accents.** Chapter accents are darkened on a light scheme and lightened on
+  a dark one until they clear 4.5:1, unless the chapter gives
+  `accents: { light | dark | <theme>-<scheme>: colour }`.
 - **Notes.** `aside.notes` holds cues, `aside.notes-script` a full script. `n`,
   `N` and `V` choose the view; the drawer and the presenter follow it.
 - **Presenter.** Stays neutral dark in every theme, so it reads the same beside

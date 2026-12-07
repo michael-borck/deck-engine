@@ -205,7 +205,7 @@ Extras
 L
 :::
 
-Light theme for a bright room. <kbd>L</kbd> again for dark. <kbd>B</kbd> blanks the screen.
+Light for a bright room, <kbd>L</kbd> again for dark. <kbd>S</kbd> changes the theme. <kbd>H</kbd> lists every key.
 :::
 
 ::: {.card .st reveal=2}
@@ -230,7 +230,8 @@ Add <code>?print</code> to the URL for one slide per page, every step revealed.
 :::
 
 ::: notes
-L swaps to the light projector theme when the room is bright. B is for a blank
+L swaps light and dark when the room is bright; S steps through the themes; H
+shows the key list on any slide. B is for a blank
 screen when you want the room to talk. F is fullscreen. ?print
 is the PDF path: one slide per page, with all reveals visible.
 :::
@@ -253,10 +254,10 @@ Reference
 | <kbd>n</kbd> / <kbd>N</kbd> | Presenter window: cues / full script |
 | <kbd>V</kbd> | Switch cues and script |
 | <kbd>M</kbd> | Notes on this screen |
-| <kbd>L</kbd> | Light / dark theme |
+| <kbd>S</kbd> / <kbd>L</kbd> | Next theme / light or dark |
 | <kbd>T</kbd> / <kbd>R</kbd> | Start or pause the timer / reset it |
 | <kbd>B</kbd> or <kbd>.</kbd> | Blank the screen |
-| <kbd>F</kbd> | Fullscreen |
+| <kbd>F</kbd> / <kbd>H</kbd> | Fullscreen / show this list on any slide |
 | <kbd>o</kbd> / <kbd>O</kbd> | Rotate this slide / the deck default |
 
 ::: notes
