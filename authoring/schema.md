@@ -38,6 +38,7 @@ theme: default
 | `presenter.name` | optional popup window name |
 | `noindex` | add a `noindex` robots tag (default `false`) |
 | `theme` | `default`, `notebook`, `plain`, `retro`, or a path to your own `.css` (default `default`) |
+| `themes` | optional list limiting what `S` cycles through. `themes: [default]` locks the deck to one theme |
 | `scheme` | `light` or `dark`. Leave it out to open in the theme's own (default: dark; notebook: light) |
 | `chapters` | required list of `{ label, time, accent }`; add `accents: { light: "#8A5A00" }` to pick a chapter's colour on a named theme |
 

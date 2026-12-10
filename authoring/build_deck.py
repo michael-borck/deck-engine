@@ -256,6 +256,13 @@ def build(source: Path, out: Path, public: bool) -> None:
         fail(f"scheme must be light or dark, not '{scheme}'")
     theme, theme_css = resolve_theme(theme_name)
     themes = list(BUILT_IN) + ([theme] if theme not in BUILT_IN else [])
+    only = front.pop("themes", None)  # limit what S cycles through, e.g. themes: [default]
+    if only:
+        only = [only] if isinstance(only, str) else [str(x) for x in only]
+        for name in only:
+            if name not in themes:
+                fail(f"themes: unknown theme '{name}'")
+        themes = only if theme in only else [theme] + only
 
     css = [f"{base}engine.css", f"{base}theme/tokens.css", f"{base}theme/components.css"]
     css += [f"{base}theme/themes/{name}" for name in THEME_CSS]
